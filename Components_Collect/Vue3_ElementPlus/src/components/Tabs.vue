@@ -94,6 +94,7 @@ onUnmounted(() => {
 
 <style scoped>
 .tabs-container {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   background: #fff;

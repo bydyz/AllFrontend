@@ -13,10 +13,22 @@
         text-color="#bfcbd9"
         active-text-color="#409EFF"
       >
-        <el-menu-item v-for="item in menuItems" :key="item.path" :index="item.path">
-          <el-icon><component :is="item.icon" /></el-icon>
-          <template #title>{{ item.title }}</template>
-        </el-menu-item>
+        <template v-for="item in menuItems" :key="item.path || item.title">
+          <el-sub-menu v-if="item.children" :index="item.title">
+            <template #title>
+              <el-icon><component :is="item.icon" /></el-icon>
+              <span>{{ item.title }}</span>
+            </template>
+            <el-menu-item v-for="child in item.children" :key="child.path" :index="child.path">
+              <el-icon><component :is="child.icon" /></el-icon>
+              <template #title>{{ child.title }}</template>
+            </el-menu-item>
+          </el-sub-menu>
+          <el-menu-item v-else :index="item.path">
+            <el-icon><component :is="item.icon" /></el-icon>
+            <template #title>{{ item.title }}</template>
+          </el-menu-item>
+        </template>
       </el-menu>
     </el-aside>
 
@@ -43,6 +55,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useAppStore, useTabStore } from '../stores'
 import Tabs from '../components/Tabs.vue'
 
+
 const route = useRoute()
 const router = useRouter()
 const appStore = useAppStore()
@@ -50,11 +63,27 @@ const tabStore = useTabStore()
 const isCollapse = computed(() => appStore.isCollapse)
 
 const menuItems = [
-  { path: '/dashboard', title: '总览', icon: 'DataBoard' }
+  { path: '/dashboard', title: '总览', icon: 'DataBoard' },
+  {
+    title: 'E_Plus 特殊用法',
+    icon: 'Setting',
+    children: [
+      { path: '/aboutIcon', title: 'ElementPlusIcon', icon: 'Document' }
+    ]
+  }
 ]
 
+function getAllMenuItems(items) {
+  return items.reduce((acc, item) => {
+    if (item.path) acc.push(item)
+    if (item.children) acc.push(...getAllMenuItems(item.children))
+    return acc
+  }, [])
+}
+
 function addCurrentTab() {
-  const menuItem = menuItems.find(m => m.path === route.path)
+  const flatItems = getAllMenuItems(menuItems)
+  const menuItem = flatItems.find(m => m.path === route.path)
   if (menuItem) {
     tabStore.addTab(menuItem)
   }
